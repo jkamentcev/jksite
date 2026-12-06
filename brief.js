@@ -1,3 +1,5 @@
+(()=>{if(!matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches)return;const el=document.querySelector('.cursor-light');let x=-600,y=-600,tx=x,ty=y,frame=0;function draw(){x+=(tx-x)*.16;y+=(ty-y)*.16;el.style.transform='translate3d('+x+'px,'+y+'px,0)';if(Math.abs(tx-x)+Math.abs(ty-y)>.5)frame=requestAnimationFrame(draw);else frame=0}window.addEventListener('pointermove',e=>{tx=e.clientX-220;ty=e.clientY-220;if(!frame)frame=requestAnimationFrame(draw)},{passive:true});document.documentElement.addEventListener('pointerleave',()=>{tx=-600;ty=-600;if(!frame)frame=requestAnimationFrame(draw)})})();
+
 const form = document.querySelector("#brief-form");
 const description = document.querySelector("#description");
 const contact = document.querySelector("#contact");
