@@ -57,14 +57,14 @@ header.bar{position:sticky;top:0;z-index:100;background:rgba(246,245,240,.96);ba
 <section id="brief" class="wrap section">
 <div class="brief">
 <div><h2>Расскажите о задаче</h2><p>Подготовьте короткий бриф. Укажите, что нужно сделать и какой результат вы хотите получить.</p><p class="note">Работаю как самозанятый. Могу заключить договор.</p>
-<ul class="contacts"><li><a href="https://t.me/jkam90">Telegram @jkam90</a></li><li><a href="mailto:jeka_kam@mail.ru">jeka_kam@mail.ru</a></li><li><a href="https://jk-site.ru/">jk-site.ru</a></li></ul></div>
+<ul class="contacts"><li><a href="https://t.me/jkam90" target="_blank" rel="noopener noreferrer">Telegram @jkam90</a></li><li><a href="mailto:jeka_kam@mail.ru">jeka_kam@mail.ru</a></li><li><a href="https://jk-site.ru/">jk-site.ru</a></li></ul></div>
 <form id="brief-form" action="send.php" method="post">
 <label for="service">Тип задачи</label><select id="service" name="service"><option>Разработка или поддержка сайта</option><option>Плагин для WordPress</option><option>API-интеграция</option><option>Парсинг и импорт</option><option>Другое</option></select>
 <label for="description">Что нужно сделать?</label><textarea id="description" name="description" maxlength="4000" required rows="4" placeholder="Опишите задачу. Можно добавить ссылку на сайт и желаемый срок."></textarea>
 <label for="contact">Как с вами связаться? (для отправки на почту)</label><input id="contact" name="contact" maxlength="200" placeholder="Email, телефон или Telegram"><div class="trap" aria-hidden="true"><label>Сайт<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="form-actions">
 <button class="button" type="submit" value="email">Отправить заявку</button>
-<button class="button secondary" type="submit" value="telegram" formaction="https://t.me/jkam90">Написать в Telegram</button>
+<button class="button secondary" type="submit" value="telegram" formaction="https://t.me/jkam90" formtarget="_blank">Написать в Telegram</button>
 </div>
 <p id="feedback" role="status"></p>
 </form>
