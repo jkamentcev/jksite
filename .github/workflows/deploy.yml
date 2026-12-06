@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in index.html style.css brief.js send.php; do
+          for file in index.php style.css brief.js send.php; do
             gh api "repos/${GH_REPOSITORY}/contents/${file}?ref=main" \
               -H "Accept: application/vnd.github.raw+json" > "${file}"
             test -s "${file}"
@@ -41,4 +41,5 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           trap 'rm -f ~/.ssh/deploy_key' EXIT
-          rsync -rt --protect-args -e 'ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20' index.html style.css brief.js send.php "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+          rsync -rt --protect-args -e 'ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20' index.php style.css brief.js send.php "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+          printf '%s\n' "$DEPLOY_PATH" | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" 'IFS= read -r path && test -n "$path" && rm -f -- "$path/index.html"'
