@@ -1,9 +1,10 @@
 const form = document.querySelector("#brief-form");
 const description = document.querySelector("#description");
+const contact = document.querySelector("#contact");
 const feedback = document.querySelector("#feedback");
-
 description.addEventListener("input", () => description.setCustomValidity(""));
-form.addEventListener("submit", async (event) => {
+contact.addEventListener("input", () => contact.setCustomValidity(""));
+form.addEventListener("submit", async event => {
   event.preventDefault();
   const task = description.value.trim();
   if (!task) {
@@ -12,17 +13,27 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   const service = document.querySelector("#service").value;
-  const brief = `Тип задачи: ${service}\n\n${task}`;
-  if (event.submitter?.value === "email") {
-    const subject = encodeURIComponent("Задача для WordPress: " + service);
-    window.location.href = `mailto:jeka_kam@mail.ru?subject=${subject}&body=${encodeURIComponent(brief)}`;
+  const brief = `Тип задачи: ${service}\n\n${task}` + (contact.value.trim() ? "\n\nКонтакт: " + contact.value.trim() : "");
+  if (event.submitter?.value === "telegram") {
+    window.location.href = "https://t.me/jkam90?text=" + encodeURIComponent(brief);
     return;
   }
+  if (!contact.value.trim()) {
+    contact.setCustomValidity("Укажите контакт для ответа.");
+    contact.reportValidity();
+    return;
+  }
+  const buttons = form.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+  feedback.textContent = "Отправляем заявку…";
   try {
-    await navigator.clipboard.writeText(brief);
-    feedback.textContent = "Бриф скопирован.";
+    const response = await fetch("send.php", {method:"POST", body:new FormData(form)});
+    const result = await response.json();
+    feedback.textContent = result.message;
+    if (response.ok) form.reset();
   } catch {
-    feedback.textContent = "Буфер обмена недоступен. Описание можно скопировать вручную.";
-    description.select();
+    feedback.textContent = "Не удалось отправить заявку. Попробуйте позже или напишите в Telegram.";
+  } finally {
+    buttons.forEach(b => b.disabled = false);
   }
 });
