@@ -15,7 +15,7 @@ form.addEventListener("submit", async event => {
   const service = document.querySelector("#service").value;
   const brief = `Тип задачи: ${service}\n\n${task}` + (contact.value.trim() ? "\n\nКонтакт: " + contact.value.trim() : "");
   if (event.submitter?.value === "telegram") {
-    window.location.href = "https://t.me/jkam90?text=" + encodeURIComponent(brief);
+    window.open("https://t.me/jkam90?text=" + encodeURIComponent(brief), "_blank", "noopener,noreferrer");
     return;
   }
   if (!contact.value.trim()) {
