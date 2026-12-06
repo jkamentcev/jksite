@@ -10,3 +10,11 @@
 .form-actions{display:flex;flex-wrap:wrap;gap:9px}
 .button.secondary{background:transparent;color:var(--ink);border:1px solid #52594d}
 .button.secondary:hover{border-color:var(--green);color:var(--green)}
+
+/* Light theme */
+:root{color-scheme:light;--bg:#f6f8fb;--surface:#fff;--line:#dce3eb;--ink:#172538;--muted:#526174;--green:#17665b}
+.mark,.button{background:var(--green);color:#fff}.button:hover{background:#104c44}
+.visual{background:radial-gradient(ellipse at 80% 25%,#d1e8e4,transparent 65%),linear-gradient(#17665b12 1px,transparent 1px),linear-gradient(90deg,#17665b12 1px,transparent 1px),#e8f1f0;background-size:auto,24px 24px,24px 24px,auto;border-color:#c8dedb}
+.editor{background:#fff;border-color:#c8dedb;box-shadow:0 18px 50px #173c3820}.editor i{color:#17665b}.lilac{color:#7544a5}.muted,.dots{color:#526174}
+.strip{background:#edf2f7}.tech{color:#526174}.cards article,.brief{box-shadow:0 8px 24px #17253808}
+select,textarea,input{width:100%;min-width:0;padding:11px 12px;border:1px solid #aebdcb;background:#fff;border-radius:7px;color:var(--ink);font:inherit}.button.secondary{border-color:#aebdcb}.button:disabled{opacity:.6;cursor:wait}.trap{display:none}
