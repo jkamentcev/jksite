@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           for file in index.php style.css brief.js send.php robots.txt sitemap.xml favicon.svg; do
-            gh api "repos/${GH_REPOSITORY}/contents/${file}?ref=main" \
+            gh api "repos/${GH_REPOSITORY}/contents/${file}?ref=${GITHUB_SHA}" \
               -H "Accept: application/vnd.github.raw+json" > "${file}"
             test -s "${file}"
           done
