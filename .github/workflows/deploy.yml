@@ -35,7 +35,7 @@ jobs:
           done
       - name: Install SSH password client
         run: sudo apt-get update && sudo apt-get install -y sshpass
-      - name: Deploy over SSH
+      - name: Upload website over SFTP
         shell: bash
         run: |
           set -euo pipefail
@@ -43,7 +43,14 @@ jobs:
           umask 077
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh_command='sshpass -e ssh -p 22 -o StrictHostKeyChecking=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 -o ConnectTimeout=20'
-          test "$SSH_USER" != root
-          rsync -rt --protect-args -e "$ssh_command" index.php style.css brief.js send.php robots.txt sitemap.xml favicon.svg "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
-          printf '%s\n' "$DEPLOY_PATH" | $ssh_command "$SSH_USER@$SSH_HOST" 'IFS= read -r path && test -n "$path" && rm -f -- "$path/index.html"'
+          test "$SSH_USER" = jksite
+          [[ "$DEPLOY_PATH" =~ ^[./a-zA-Z0-9_-]+$ ]]
+          {
+            printf 'cd "%s"\n' "$DEPLOY_PATH"
+            for file in index.php style.css brief.js send.php robots.txt sitemap.xml favicon.svg; do
+              printf 'put "%s"\n' "$file"
+            done
+          } > sftp.batch
+          sshpass -e sftp -P 22 -o BatchMode=no -o StrictHostKeyChecking=yes \
+            -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no \
+            -o NumberOfPasswordPrompts=1 -o ConnectTimeout=20 -b sftp.batch "$SSH_USER@$SSH_HOST"
