@@ -12,6 +12,14 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    environment: production
+    env:
+      SSH_HOST: ${{ vars.DEPLOY_HOST }}
+      SSH_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+      SSHPASS: ${{ secrets.DEPLOY_SSH_PASSWORD }}
+      SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
     steps:
       - name: Download site files without git
         env:
@@ -25,21 +33,17 @@ jobs:
               -H "Accept: application/vnd.github.raw+json" > "${file}"
             test -s "${file}"
           done
+      - name: Install SSH password client
+        run: sudo apt-get update && sudo apt-get install -y sshpass
       - name: Deploy over SSH
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         shell: bash
         run: |
           set -euo pipefail
-          : "${SSH_HOST:?}" "${SSH_USER:?}" "${SSH_PRIVATE_KEY:?}" "${SSH_KNOWN_HOSTS:?}" "${DEPLOY_PATH:?}"
+          : "${SSH_HOST:?}" "${SSH_USER:?}" "${DEPLOY_PATH:?}" "${SSHPASS:?}" "${SSH_KNOWN_HOSTS:?}"
           umask 077
           mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          trap 'rm -f ~/.ssh/deploy_key' EXIT
-          rsync -rt --protect-args -e 'ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20' index.php style.css brief.js send.php robots.txt sitemap.xml favicon.svg "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
-          printf '%s\n' "$DEPLOY_PATH" | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" 'IFS= read -r path && test -n "$path" && rm -f -- "$path/index.html"'
+          ssh_command='sshpass -e ssh -p 22 -o StrictHostKeyChecking=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 -o ConnectTimeout=20'
+          test "$SSH_USER" != root
+          rsync -rt --protect-args -e "$ssh_command" index.php style.css brief.js send.php robots.txt sitemap.xml favicon.svg "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+          printf '%s\n' "$DEPLOY_PATH" | $ssh_command "$SSH_USER@$SSH_HOST" 'IFS= read -r path && test -n "$path" && rm -f -- "$path/index.html"'
